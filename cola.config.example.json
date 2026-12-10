@@ -1,0 +1,27 @@
+{
+  "puerto": 4390,
+  "host": "127.0.0.1",
+  "carpetaDatos": "./datos",
+  "tope": 2,
+  "tickMs": 5000,
+  "cotasPorDefecto": { "cincoHoras": 90, "semanal": 90 },
+  "lanzador": {
+    "comando": "mi-agente --cwd {carpeta} --key-env {llave} --prompt {brief}",
+    "unidadesPorMinuto": 1
+  },
+  "proveedores": [
+    {
+      "id": "proveedor-a",
+      "llaves": [
+        { "nombre": "a1", "env": "PROVEEDOR_A_KEY_1", "cupo5h": 300, "cupoSemanal": 3000, "maxAgentes": 2 },
+        { "nombre": "a2", "env": "PROVEEDOR_A_KEY_2", "cupo5h": 300, "cupoSemanal": 3000, "maxAgentes": 2 }
+      ]
+    }
+  ],
+  "nodos": [
+    { "id": "local", "tipo": "local", "carpeta": ".", "tope": 2, "prestar": false },
+    { "id": "remoto", "tipo": "ssh", "destino": "usuario@servidor.example", "llaveSsh": "~/.ssh/id_ed25519", "carpeta": "/srv/agentes", "tope": 2, "prestar": true }
+  ],
+  "franja": { "activa": false, "visible": false, "desde": "21:00", "hasta": "06:00", "zona": "UTC" },
+  "turnosPesados": { "plazas": 1, "enfriamientoMs": 15000 }
+}

@@ -1,0 +1,27 @@
+# secretos y configuración local
+.env
+.env.*
+!.env.example
+cola.config.json
+*.local.json
+secrets*.json
+claves*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.ppk
+# estado de ejecución y bases de datos
+datos/
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.tmp
+*.bak
+*.lock
+*.log
+turnos-pesados.json*
+estado.json*
+# dependencias
+node_modules/

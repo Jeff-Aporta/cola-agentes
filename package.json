@@ -1,0 +1,13 @@
+{
+  "name": "cola-agentes",
+  "version": "0.1.0",
+  "description": "Cola de agentes con prioridades, dependencias, cotas por llave, nodos SSH y panel web.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=20" },
+  "bin": { "cola-agentes": "bin/cola.mjs" },
+  "scripts": {
+    "start": "node bin/cola.mjs",
+    "test": "node --test pruebas/"
+  }
+}

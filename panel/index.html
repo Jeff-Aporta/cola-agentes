@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cola de agentes</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/is-base.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/palettes.min.css">
+<script type="module">
+// Kit iswc por CDN, pineado a SHA. El loader del kit base trae cada tag con su CSS; ui-kit y data-kit van fijados por SHA.
+import { iswcLoader as L } from 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/loader.min.mjs';
+import 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@1643d689e427707bcfea3f8d74665373d1c3828f/dist/cdn/js/components/iswu/forms/slider.min.mjs';
+import 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@1643d689e427707bcfea3f8d74665373d1c3828f/dist/cdn/js/components/iswu/actions/button.min.mjs';
+import 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-ui-kit@1643d689e427707bcfea3f8d74665373d1c3828f/dist/cdn/js/components/iswu/feedback/tag.min.mjs';
+import 'https://cdn.jsdelivr.net/gh/Jeff-Aporta/iswc-data-kit@96b321ee701c59ec193f3b6ce1af2a09014699a3/dist/cdn/js/components/iswdt/data/data-grid.min.mjs';
+L.load('iswc-switch', 'iswc-callout').catch(() => {});
+</script>
+<style>
+body{margin:0;font:1em/1.45 var(--iswc-sans,system-ui,sans-serif);background:var(--iswc-bg-page,#0f1115);color:var(--iswc-text,#e6e8ee)}
+main{display:grid;gap:1em;padding:1em}
+section{border:0.0625em solid var(--iswc-border,#262b36);border-radius:0.5em;padding:0.75em}
+h2{margin:0 0 0.5em;font-size:1.05em}
+.fila{display:flex;gap:0.75em;align-items:center;flex-wrap:wrap}
+.llave{display:grid;grid-template-columns:10em 1fr 12em;gap:0.75em;align-items:center}
+input,textarea{font:inherit;background:transparent;color:inherit;border:0.0625em solid var(--iswc-border,#333);border-radius:0.25em;padding:0.25em 0.5em}
+textarea{width:100%;min-height:4em}
+code{font-size:0.9em}
+</style>
+</head>
+<body>
+<main>
+  <section>
+    <h2>Control</h2>
+    <div class="fila">
+      <label>Tope en paralelo <input id="tope" type="number" min="0" style="width:5em"></label>
+      <iswc-button id="pausa">Pausa global</iswc-button>
+      <span id="estado-pausa"></span>
+      <label>Token admin <input id="token" type="password" placeholder="si el servidor lo exige"></label>
+    </div>
+  </section>
+  <section id="franja-sec" hidden>
+    <h2>Franja automática</h2>
+    <div class="fila">
+      <label><input id="franja-activa" type="checkbox"> activa</label>
+      <label>desde <input id="franja-desde" size="5"></label>
+      <label>hasta <input id="franja-hasta" size="5"></label>
+      <iswc-button id="franja-guardar">Guardar</iswc-button>
+    </div>
+  </section>
+  <section>
+    <h2>Encolar</h2>
+    <textarea id="brief" placeholder="brief del agente"></textarea>
+    <div class="fila">
+      <label>prioridad <input id="prioridad" type="number" value="0" style="width:5em"></label>
+      <label>depende de <input id="depende" placeholder="t1,t2"></label>
+      <label>nodo <input id="nodo" size="8"></label>
+      <iswc-button id="encolar">Encolar</iswc-button>
+    </div>
+  </section>
+  <section><h2>Llaves</h2><div id="llaves"></div></section>
+  <section><h2>Nodos</h2><div id="nodos"></div></section>
+  <section><h2>Cola</h2><iswc-data-grid id="cola"></iswc-data-grid></section>
+  <section><h2>API</h2><div id="api"></div></section>
+</main>
+<script type="module">
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
+async function post(ruta, cuerpo = {}) {
+  const h = { 'content-type': 'application/json' };
+  const tk = $('#token').value;
+  if (tk) h.authorization = 'Bearer ' + tk;
+  const r = await fetch(ruta, { method: 'POST', headers: h, body: JSON.stringify(cuerpo) });
+  const j = await r.json();
+  if (!r.ok) alert(j.error ?? r.status);
+  return j;
+}
+function pintar(e) {
+  if (document.activeElement !== $('#tope')) $('#tope').value = e.tope;
+  $('#estado-pausa').textContent = e.pausaGlobal ? 'pausada' : 'activa';
+  $('#franja-sec').hidden = !e.franja;
+  if (e.franja && !$('#franja-sec').contains(document.activeElement)) {
+    $('#franja-activa').checked = !!e.franja.activa;
+    $('#franja-desde').value = e.franja.desde;
+    $('#franja-hasta').value = e.franja.hasta;
+  }
+  $('#llaves').innerHTML = e.llaves.map((l) => `
+    <div class="llave">
+      <span><b>${esc(l.nombre)}</b> <small>${esc(l.proveedor)}</small></span>
+      <div>
+        5 h <iswc-slider data-llave="${esc(l.nombre)}" data-k="cincoHoras" level="${l.uso.cincoHoras}" value="${l.cota.cincoHoras}" track="none" step="5" min="0" max="100"></iswc-slider>
+        semana <iswc-slider data-llave="${esc(l.nombre)}" data-k="semanal" level="${l.uso.semanal}" value="${l.cota.semanal}" track="none" step="5" min="0" max="100"></iswc-slider>
+      </div>
+      <span>${l.suspension ? `<iswc-tag>${esc(l.suspension.estado)}: ${esc(l.suspension.motivo)}</iswc-tag> <iswc-button data-reanudar="${esc(l.nombre)}">Reanudar</iswc-button>` : `<iswc-button data-suspender="${esc(l.nombre)}">Suspender</iswc-button>`}</span>
+    </div>`).join('') || '<p>Sin llaves configuradas.</p>';
+  $('#nodos').innerHTML = e.nodos.map((n) => `<div class="fila"><b>${esc(n.id)}</b> ${esc(n.tipo)} ${n.ocupados}/${n.tope} ${n.prestar ? '(presta)' : ''} <iswc-button data-probar="${esc(n.id)}">Probar</iswc-button></div>`).join('');
+  const grid = $('#cola');
+  const filas = e.trabajos.filter((t) => t.estado !== 'retirado').map((t) => ({ id: t.id, estado: t.estado, prioridad: t.prioridad, depende: t.depende.join(','), nodo: t.nodoAsignado ?? t.nodo ?? '', llave: t.llave ?? '', brief: t.brief.slice(0, 80) }));
+  grid.columns = ['id', 'estado', 'prioridad', 'depende', 'nodo', 'llave', 'brief'].map((k) => ({ field: k, header: k }));
+  grid.rows = filas;
+  grid.data = filas;
+}
+document.addEventListener('change', (ev) => {
+  const sl = ev.target.closest?.('iswc-slider[data-llave]');
+  if (sl) post(`/llaves/${encodeURIComponent(sl.dataset.llave)}/cota`, { [sl.dataset.k]: Number(sl.value) });
+});
+document.addEventListener('click', (ev) => {
+  const b = ev.target.closest?.('[data-suspender],[data-reanudar],[data-probar]');
+  if (!b) return;
+  if (b.dataset.suspender) post(`/llaves/${encodeURIComponent(b.dataset.suspender)}/suspender`);
+  if (b.dataset.reanudar) post(`/llaves/${encodeURIComponent(b.dataset.reanudar)}/reanudar`, { forzar: true });
+  if (b.dataset.probar) post(`/nodos/${encodeURIComponent(b.dataset.probar)}/probar`).then((r) => alert(r.ok ? 'conexión correcta' : 'sin conexión: ' + (r.error ?? r.codigo)));
+});
+$('#tope').addEventListener('change', () => post('/tope', { tope: Number($('#tope').value) }));
+$('#pausa').addEventListener('click', () => post('/pausa', { pausa: $('#estado-pausa').textContent !== 'pausada' }));
+$('#franja-guardar').addEventListener('click', () => post('/franja', { activa: $('#franja-activa').checked, desde: $('#franja-desde').value, hasta: $('#franja-hasta').value }));
+$('#encolar').addEventListener('click', () => post('/cola', { brief: $('#brief').value, prioridad: Number($('#prioridad').value), depende: $('#depende').value.split(',').map((s) => s.trim()).filter(Boolean), nodo: $('#nodo').value || null }));
+fetch('/api').then((r) => r.json()).then((rs) => ($('#api').innerHTML = rs.map((r) => `<div><code>${r.metodo} ${esc(r.ruta)}</code> — ${esc(r.descripcion)}</div>`).join('')));
+new EventSource('/eventos').onmessage = (m) => pintar(JSON.parse(m.data));
+</script>
+</body>
+</html>
