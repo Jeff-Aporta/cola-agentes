@@ -1,0 +1,40 @@
+{
+  "$schema": "iswc-preview/v1",
+  "tag": "cola-panel",
+  "category": "panel",
+  "title": "&lt;cola-panel&gt;",
+  "titleHtml": false,
+  "storageKey": "docs-cola-panel",
+  "description": "El panel del 4399 (cola de agentes) como componente del plugin `cola-agentes`: control, franja, encolado, llaves, nodos, cola y API.",
+  "sections": [
+    {
+      "id": "uso",
+      "title": "Uso",
+      "lede": [
+        "El componente pinta el panel de la cola y habla con su servidor: `GET /api` (las rutas),",
+        "`GET /eventos` (el flujo de eventos con el estado) y los `POST` de control.",
+        "El armazón de la página lo pone el kit (`<iswc-app-shell>`): el panel no lleva copia local."
+      ],
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<pre class=\"code\">&lt;iswc-app-shell brand=\"Cola de agentes\"&gt;\n  &lt;cola-panel&gt;&lt;/cola-panel&gt;\n&lt;/iswc-app-shell&gt;</pre>"
+        }
+      ]
+    },
+    {
+      "id": "servidor",
+      "title": "Servidor",
+      "lede": [
+        "La raíz de la API se toma del atributo `api-base`; si no está, el panel usa el mismo origen",
+        "de la página (el servidor de la cola sirve la vista en `/`)."
+      ],
+      "blocks": [
+        {
+          "kind": "html",
+          "html": "<div class=\"row hint\">El componente necesita un servidor de cola: sin él, la línea de aviso lo dice.</div>"
+        }
+      ]
+    }
+  ]
+}

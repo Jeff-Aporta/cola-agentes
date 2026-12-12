@@ -1,0 +1,1 @@
+const e=globalThis.iswcLoader;if(!e)throw new Error("colaLoader: falta iswcLoader (carga antes el loader del kit)");const l=new URL("./",import.meta.url),o=["js/components/cola/panel/cola-panel.min.mjs?v=0kpr2c"],r=a=>new URL(o[a],l).href;e.registerApp({"cola-panel":{href:r(0),type:"module"}},{installSheets:!1});

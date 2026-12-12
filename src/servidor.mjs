@@ -2,18 +2,22 @@
 // en la cabecera Authorization: Bearer <token> (o X-Cola-Token).
 import { createServer } from 'node:http';
 import { readFileSync } from 'node:fs';
+import { extname } from 'node:path';
 import { timingSafeEqual } from 'node:crypto';
 import { encolar, retirar, pausar, reanudar, cambiarPrioridad } from './cola.mjs';
 import { ponerCota, suspender, reanudarLlave, registrarUso } from './cotas.mjs';
 import { probarConexion } from './nodos.mjs';
 
-const PANEL = new URL('../panel/index.html', import.meta.url);
+const PANEL = new URL('../view/panel/index.html', import.meta.url);
+const PUBLICO = new URL('../dist/cdn/', import.meta.url);
+const TIPOS = { '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' };
 
 export const RUTAS = [
   ['GET', '/', 'Panel web'],
   ['GET', '/estado.json', 'Estado completo (cola, nodos, llaves, tope, pausa)'],
   ['GET', '/eventos', 'Flujo SSE con el estado en cada cambio'],
   ['GET', '/api', 'Esta lista de rutas'],
+  ['GET', '/dist/cdn/*', 'Los módulos publicados del plugin (los que carga la vista)'],
   ['POST', '/cola', '{brief, prioridad?, depende?[], nodo?, proveedor?, carpeta?} → encola'],
   ['POST', '/cola/:id/retirar', 'Retira un trabajo'],
   ['POST', '/cola/:id/pausar', 'Pausa un trabajo (detiene si corre)'],
@@ -137,6 +141,14 @@ export function crearServidor(gestor) {
       if (req.method === 'GET' && ruta === '/') {
         res.writeHead(200, { 'content-type': 'text/html; charset=utf-8' });
         return res.end(readFileSync(PANEL));
+      }
+      if (req.method === 'GET' && ruta.startsWith('/dist/cdn/')) {
+        const relativo = decodeURIComponent(ruta.slice('/dist/cdn/'.length));
+        const destino = new URL(relativo, PUBLICO);
+        if (!destino.href.startsWith(PUBLICO.href)) throw new Error('ruta fuera del publicado');
+        const tipo = TIPOS[extname(destino.pathname)] ?? 'application/octet-stream';
+        res.writeHead(200, { 'content-type': tipo, 'cache-control': 'no-store' });
+        return res.end(readFileSync(destino));
       }
       if (req.method === 'GET' && ruta === '/estado.json') return json(res, 200, { ...gestor.instantanea(), seguro: !!config.tokenAdmin });
       if (req.method === 'GET' && ruta === '/api') return json(res, 200, RUTAS.map(([metodo, r, descripcion]) => ({ metodo, ruta: r, descripcion })));

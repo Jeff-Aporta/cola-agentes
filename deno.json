@@ -1,0 +1,34 @@
+{
+  "name": "cola-agentes",
+  "version": "0.1.0",
+  "compilerOptions": {
+    "lib": [
+      "ES2022",
+      "DOM",
+      "DOM.Iterable",
+      "deno.ns"
+    ],
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true
+  },
+  "nodeModulesDir": "auto",
+  "unstable": [
+    "sloppy-imports"
+  ],
+  "imports": {
+    "@jeff-aporta/iswc-base/": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/",
+    "@jeff-aporta/iswc-base/core/iswc-element.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/iswc-element.ts",
+    "@jeff-aporta/iswc-base/core/iswc-reactive.min.mjs": "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/iswc-reactive.ts",
+    "iswc:css": "./src/utils/iswc-css-vacio.ts",
+    "esbuild": "npm:esbuild@0.28.1",
+    "sass": "npm:sass@1.105.1",
+    "zod": "npm:zod@4.4.3"
+  },
+  "tasks": {
+    "build:scss": "deno run -A agents/scripts/build-scss.mjs",
+    "build": "deno task build:scss && deno run -A agents/scripts/build.mjs",
+    "check": "deno check src/js/",
+    "serve": "deno run -A jsr:@std/http@1/file-server -p 4400 --host 127.0.0.1"
+  }
+}

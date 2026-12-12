@@ -9,7 +9,38 @@ Cola de agentes de IA (o de cualquier comando) con panel web. Sin dependencias n
 - **Nodos** locales o remotos por **SSH**, alta/baja/prueba de conexión desde la API, y **préstamo de cupos** entre nodos (`prestar: true`).
 - **Turnos pesados**: semáforo FIFO por nodo para pruebas y builds (`src/turno-pesado.mjs`).
 - **Franja automática** (horas en que se trabaja aunque haya pausa): presente, desactivada y oculta por defecto.
-- **Panel web** con SSE, construido con el kit iswc por CDN (pineado a SHA).
+- **Panel web** con SSE: es un **plugin del kit** (`cola-agentes`), con su vista, su layout y su ruta; el armazón lo pone el plugin de interfaz del kit, no una copia local.
+
+## El panel como plugin del kit
+
+El panel **no es una página suelta**: es el plugin `cola-agentes` del ecosistema ISWC.
+
+| Pieza | Dónde | Qué es |
+|---|---|---|
+| El componente | `src/js/components/cola/panel/cola-panel.{ts,scss,md,json}` | Todo el panel (control, franja, encolado, llaves, nodos, cola y API) como componente del plugin. |
+| La vista | `view/panel/index.html` | La página del panel: monta `<iswc-app-shell>` (el armazón del kit) y `<cola-panel>`. |
+| El layout | el manifiesto, `layouts.panel` | El armazón del panel: `iswc-app-shell`, del **plugin de interfaz del kit** (`iswc-ui-kit`). |
+| La ruta | el manifiesto, `rutas["/panel"]` | La ruta que enruta el gateway del kit. |
+| El manifiesto | `dist/cdn/plugin.json` | `iswc-plugin/v1`: el tag `cola-panel`, la vista, el layout, la ruta y de dónde saca los datos. |
+
+Reglas que se respetan:
+
+- **Consumo solo por CDN** con **pin SHA de 40 hex** (nunca `main`, nunca un SHA corto): el kit, el plugin de interfaz y el de datos entran por jsDelivr con su pin.
+- **Nada de copia local del armazón**: la plantilla del panel la sirve el plugin de interfaz del kit (`<iswc-app-shell>`); lo único local es el componente del panel.
+- **Una sola implementación**: el build es el conversor del kit (`construirApp`), no una copia.
+- El servidor sirve la vista en `/` y los módulos publicados en `/dist/cdn/*`.
+
+El build (el conversor del kit, al mismo SHA que el pin):
+
+```sh
+deno task build      # SCSS + módulos + manifiesto + registrador
+```
+
+En un nodo sin salida a jsDelivr, el conversor se toma de un espejo local del kit:
+
+```sh
+ISWC_KIT_LOCAL=/ruta/al/is-webcomponents/dist/cdn deno task build
+```
 
 ## Instalación
 

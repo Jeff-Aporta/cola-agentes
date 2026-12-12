@@ -25,3 +25,7 @@ turnos-pesados.json*
 estado.json*
 # dependencias
 node_modules/
+# staging del build (artefacto)
+.tmp-scss/
+# el lock de deno sí se versiona
+!deno.lock
