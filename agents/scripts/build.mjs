@@ -54,7 +54,7 @@ const informe = await construirApp({
         tags: ['iswc-app-shell'],
       },
     },
-    rutas: { '/panel': 'panel' },
+    rutas: { '/cola': 'panel' },
     datos: {
       api: 'GET /api',
       eventos: 'GET /eventos',

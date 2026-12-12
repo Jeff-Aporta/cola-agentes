@@ -20,7 +20,7 @@ El panel **no es una página suelta**: es el plugin `cola-agentes` del ecosistem
 | El componente | `src/js/components/cola/panel/cola-panel.{ts,scss,md,json}` | Todo el panel (control, franja, encolado, llaves, nodos, cola y API) como componente del plugin. |
 | La vista | `view/panel/index.html` | La página del panel: monta `<iswc-app-shell>` (el armazón del kit) y `<cola-panel>`. |
 | El layout | el manifiesto, `layouts.panel` | El armazón del panel: `iswc-app-shell`, del **plugin de interfaz del kit** (`iswc-ui-kit`). |
-| La ruta | el manifiesto, `rutas["/panel"]` | La ruta que enruta el gateway del kit. |
+| La ruta | el manifiesto, `rutas["/cola"]` | La ruta que enruta el gateway del kit. |
 | El manifiesto | `dist/cdn/plugin.json` | `iswc-plugin/v1`: el tag `cola-panel`, la vista, el layout, la ruta y de dónde saca los datos. |
 
 Reglas que se respetan:

@@ -23,7 +23,7 @@ test('plugin: el manifiesto publica el tag, la vista, el layout y la ruta', () =
   assert.deepEqual(m.vistas.panel.tags, ['cola-panel']);
   assert.equal(m.vistas.panel.layout, 'panel');
   assert.deepEqual(m.layouts.panel.tags, ['iswc-app-shell']);
-  assert.equal(m.rutas['/panel'], 'panel');
+  assert.equal(m.rutas['/cola'], 'panel');
   assert.match(m.kit.sha, /^[0-9a-f]{40}$/);
 });
 
