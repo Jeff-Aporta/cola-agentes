@@ -2,9 +2,12 @@
 // Una sola implementación del build: la del kit, al mismo SHA que el pin. La app solo declara sus entradas,
 // sus páginas y su manifiesto de plugin (vistas, layouts y rutas).
 import { copyFileSync, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative } from 'node:path';
+import { dirname, join, relative, resolve } from 'node:path';
 
 const RAIZ = join(import.meta.dirname, '..', '..');
+
+/** Las rutas que se escriben en ficheros de texto van con barras de POSIX. */
+const barras = (ruta) => ruta.replace(/\\/g, '/');
 
 /** El SHA del kit que usa la app (el pin): 40 hex, nunca `main`. */
 const PIN_KIT = '71727885caceb0839ba1fd0cdaf91347874e0fff';
@@ -33,7 +36,7 @@ const informe = await construirApp({
   tags: { 'cola-panel': 'src/js/components/cola/panel/cola-panel.ts' },
   html: [
     { archivo: 'view/panel/index.html', kit: [], app: ['cola-panel'] },
-    { archivo: 'demo/panel/index.html', kit: [], app: ['cola-panel'] },
+    { archivo: 'view/demo/panel/index.html', kit: [], app: ['cola-panel'] },
   ],
   plugin: {
     app: 'cola-agentes',
@@ -88,13 +91,23 @@ function copiarFichas() {
   return n;
 }
 
-/** El manifiesto de la galería (tag → ficha) va también a `dist/cdn/demo/`. */
+/**
+ * El manifiesto de la galería (tag → ficha) va también a `dist/cdn/demo/`.
+ * La fuente vive en `view/demo/manifest.json` (la demo, dentro de `view/`); la copia publicada
+ * apunta a las fichas de `dist/cdn/`, con las rutas relativas a `dist/cdn/demo/`.
+ */
 function copiarManifiesto() {
-  const manifiesto = join(RAIZ, 'demo', 'manifest.json');
+  const CARPETA_DEMO = join(RAIZ, 'view', 'demo');
+  const manifiesto = join(CARPETA_DEMO, 'manifest.json');
   if (!existsSync(manifiesto)) return;
-  mkdirSync(join(RAIZ, 'dist', 'cdn', 'demo'), { recursive: true });
-  const publicado = JSON.parse(readFileSync(manifiesto, 'utf8')).map((e) => ({ ...e, file: e.file.replace(/(\.\.\/)src\//, '$1') }));
-  writeFileSync(join(RAIZ, 'dist', 'cdn', 'demo', 'manifest.json'), `${JSON.stringify(publicado, null, 2)}\n`);
+  const SALIDA = join(RAIZ, 'dist', 'cdn', 'demo');
+  mkdirSync(SALIDA, { recursive: true });
+  const publicado = JSON.parse(readFileSync(manifiesto, 'utf8')).map((e) => {
+    const enRaiz = relative(RAIZ, resolve(CARPETA_DEMO, e.file));
+    const enCdn = enRaiz.startsWith('src/') ? enRaiz.slice('src/'.length) : enRaiz;
+    return { ...e, file: barras(relative(SALIDA, join(RAIZ, 'dist', 'cdn', enCdn))) };
+  });
+  writeFileSync(join(SALIDA, 'manifest.json'), `${JSON.stringify(publicado, null, 2)}\n`);
 }
 
 const fichas = copiarFichas();
