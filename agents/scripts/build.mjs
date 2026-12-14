@@ -28,6 +28,35 @@ const version = cfg.version ?? '0.1.0';
 /** Los tags que la vista del panel necesita: los que publica la app (el resto los pide la propia vista). */
 const TAGS_VISTA = ['cola-panel'];
 
+/** Lo que el plugin declara de sí mismo: el manifiesto publicado lo lleva entero (`iswc-plugin/v1`). */
+const PLUGIN = {
+  app: 'cola-agentes',
+  repo: 'Jeff-Aporta/cola-agentes',
+  titulo: 'Cola de agentes (el panel del 4399)',
+  version,
+  vistas: {
+    panel: {
+      titulo: 'Panel de la cola de agentes',
+      ruta: 'view/panel/index.html',
+      tags: TAGS_VISTA,
+      layout: 'panel',
+    },
+  },
+  layouts: {
+    panel: {
+      titulo: 'Armazón del panel (el del plugin de interfaz del kit)',
+      tags: ['iswc-app-shell'],
+    },
+  },
+  rutas: { '/cola': 'panel' },
+  datos: {
+    api: 'GET /api',
+    eventos: 'GET /eventos',
+    estado: 'GET /estado.json',
+    control: 'POST /tope, POST /pausa, POST /franja, POST /cola, POST /llaves/:nombre/*, POST /nodos/:id/probar',
+  },
+};
+
 const informe = await construirApp({
   raiz: RAIZ,
   prefijo: 'cola',
@@ -38,34 +67,23 @@ const informe = await construirApp({
     { archivo: 'view/panel/index.html', kit: [], app: ['cola-panel'] },
     { archivo: 'view/demo/panel/index.html', kit: [], app: ['cola-panel'] },
   ],
-  plugin: {
-    app: 'cola-agentes',
-    repo: 'Jeff-Aporta/cola-agentes',
-    titulo: 'Cola de agentes (el panel del 4399)',
-    version,
-    vistas: {
-      panel: {
-        titulo: 'Panel de la cola de agentes',
-        ruta: 'view/panel/index.html',
-        tags: TAGS_VISTA,
-        layout: 'panel',
-      },
-    },
-    layouts: {
-      panel: {
-        titulo: 'Armazón del panel (el del plugin de interfaz del kit)',
-        tags: ['iswc-app-shell'],
-      },
-    },
-    rutas: { '/cola': 'panel' },
-    datos: {
-      api: 'GET /api',
-      eventos: 'GET /eventos',
-      estado: 'GET /estado.json',
-      control: 'POST /tope, POST /pausa, POST /franja, POST /cola, POST /llaves/:nombre/*, POST /nodos/:id/probar',
-    },
-  },
+  plugin: PLUGIN,
 });
+
+/**
+ * El conversor del kit publica el manifiesto del plugin (`iswc-plugin/v1`); las vistas, los layouts,
+ * las rutas y los datos los declara la app, así que se le ponen al manifiesto si el conversor no los trae
+ * (el pin actual del kit solo publica el tag, el cargador y las dependencias).
+ */
+function completarManifiesto() {
+  const ruta = join(RAIZ, 'dist', 'cdn', 'plugin.json');
+  if (!existsSync(ruta)) return;
+  const manifiesto = JSON.parse(readFileSync(ruta, 'utf8'));
+  for (const clave of ['vistas', 'layouts', 'rutas', 'datos']) {
+    if (manifiesto[clave] === undefined && PLUGIN[clave] !== undefined) manifiesto[clave] = PLUGIN[clave];
+  }
+  writeFileSync(ruta, `${JSON.stringify(manifiesto)}\n`);
+}
 
 /** La ficha del componente (iswc-preview/v1) va junto a su módulo, como en las LIB del kit. */
 function copiarFichas() {
@@ -112,4 +130,5 @@ function copiarManifiesto() {
 
 const fichas = copiarFichas();
 copiarManifiesto();
+completarManifiesto();
 console.log(`[build] ${informe.entradas} entradas · ${informe.chunks} chunks · ${fichas} fichas · tags: ${informe.tags.join(', ')}`);
