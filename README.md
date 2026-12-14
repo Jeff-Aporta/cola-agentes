@@ -113,7 +113,8 @@ node src/turno-pesado.mjs -- npm test
 ## Pruebas
 
 ```sh
-node --test pruebas/
+deno task check            # el typecheck del componente (el kit se resuelve por CDN con su pin)
+node --test pruebas/       # las pruebas del gate
 ```
 
 Sin red ni SSH reales: los procesos se simulan.

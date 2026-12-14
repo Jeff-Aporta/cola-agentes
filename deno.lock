@@ -302,6 +302,28 @@
       "integrity": "sha512-ytENFjIJFl2UwYglde2jchW2Hwm4GJFLDiSXWdTrJQBIN9Fcyp7n4DhxJEiWNAJMV1/BqWfW/kkg71UDcHJyTQ=="
     }
   },
+  "remote": {
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/alias.ts": "a640f598b65fe7fe65aff2a05bbd8bce9a4ed6c73bae1e9d7c09e28f7655523d",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/asset-url.schemas.ts": "8e88a5462073b48dd8b6a84f753bb99c4a2f31acf0dc63ce2e8d15499d31c0e4",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/asset-url.ts": "de94c7065c99171a803c62edda1646c69958ab1da8c2bf4bc84011320f0e5f06",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/bundle-kit.ts": "7450cf2456b2521af1f101a00eaeddafadb3077b4ae1c602d9559d5fbd80286f",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/bundle-min.ts": "c31f59bfb9c2614ce50ead42a62496ad12ca38a4f991fd7e44c6dd874d6f24a3",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/construir-app.ts": "1b616db196c950f66832a08ceb1540ebfd200f86e48cb477369d24a587928aab",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/css-virtual.ts": "9c4542c6ac2800fd27e7e508aa88bae69d76d96a3ed53cd6c6463a49f89cd94c",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/graph.ts": "5bd9769823de4b0f4e5cf92b0d4f01f99dd4bc557b4f7e1ff4d8278643c9e3f9",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/hash.ts": "ffea7c203ff269db85625f409bd64282964867cb935dd15cdd4cd44e19a2b892",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/lote-kit.ts": "0f322f544b3c9e2782167a0c9d5e4f88f0196ec38b7ae16966f21d4171cc7c0b",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/build/stamp-hashes.ts": "71276bd7c75aab72addfa25d59208eb3cbe3d60155ba402df7a0828bce5a11b6",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/attrs.ts": "43c1d4b61e9a7a498fbff84ec1627017ab237baacfcd3a47dac7374d412ad62b",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/iswc-element.ts": "abfc6107d985b6e734933bd7523cb9541af155af20900fbc2d0408dad12566f0",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/iswc-reactive.ts": "c12f734c2d6853b93aa30c24f90285366b67c96da06b1e02de6341b9f000b4f9",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/localize.ts": "27db637f20ef9d9fa46ac50fcb466037b8d80d9470644704710f6b65c6358c5c",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/schemas/attrs.schemas.ts": "724c388e735aa8cb4d7d44414f955f2e1bb714d8bc667e31477ca70266ac167e",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/schemas/iswc-element.schemas.ts": "d68be94909e649f76673c20c0c7a579a9289bf7a15fb28ed459524a81000d4a7",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/schemas/iswc-reactive.schemas.ts": "9fdb6f3560c989e623d37aa34be2c7005c017786b877877d127fc71e21144d52",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/schemas/localize.schemas.ts": "f5f0cc4a8c8b7f4ce2e1ba7149f8092ee9d68ff0011253359cbed6ec4c6a1635",
+    "https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@71727885caceb0839ba1fd0cdaf91347874e0fff/dist/cdn/core/schemas/plantilla.schemas.ts": "09879c989a4c0757cc0c3fe9e38bb89659199f804960a0013b05dd7ff2c15d1d"
+  },
   "workspace": {
     "dependencies": [
       "npm:esbuild@0.28.1",
