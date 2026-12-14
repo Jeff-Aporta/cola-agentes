@@ -25,7 +25,13 @@ turnos-pesados.json*
 estado.json*
 # dependencias
 node_modules/
-# staging del build (artefacto)
+# carpetas temporales (artefactos de build y capturas de los agentes)
+.tmp/
 .tmp-scss/
+.tmp-dts/
+.cache/
+.artefactos/
+.capturas/
+capturas-agentes/
 # el lock de deno sí se versiona
 !deno.lock
