@@ -110,11 +110,24 @@ node src/turno-pesado.mjs -- npm test
 
 `COLA_TURNOS_PLAZAS`, `COLA_TURNO_ESPERA_MAX_MS` y `COLA_TURNO_MAX_MS` ajustan plazas, espera máxima y techo de duración (sale con código 75 si se agota).
 
+## Lo de los agentes
+
+| Dónde | Qué es |
+|---|---|
+| [`agents/specs/cola-agentes.md`](agents/specs/cola-agentes.md) | Qué garantiza la cola: qué trabajo entra, en qué orden sale, qué límites respeta y qué contrato cumplen la API y el panel. |
+| [`agents/runbooks/encolar-y-seguir-un-encargo.md`](agents/runbooks/encolar-y-seguir-un-encargo.md) | El procedimiento repetible: encolar un trabajo y seguirlo hasta que termina (qué se toca cuando se queda esperando, cómo se levanta uno que falló). |
+| [`agents/skills/cola-agentes/SKILL.md`](agents/skills/cola-agentes/SKILL.md) | La skill que se carga antes de usar la cola. |
+| [`AGENTS.md`](AGENTS.md) | El índice maestro: todos los `.md` del repo (cero huérfanos). |
+
+## El aviso al VPS (CI)
+
+Cada push a `main` dispara `.github/workflows/avisar-vps.yml`: el VPS hace pull al momento, sin esperar al temporizador.
+
 ## Pruebas
 
 ```sh
 deno task check            # el typecheck del componente (el kit se resuelve por CDN con su pin)
-node --test pruebas/       # las pruebas del gate
+node --test pruebas/*.test.mjs   # las pruebas del gate
 ```
 
 Sin red ni SSH reales: los procesos se simulan.
