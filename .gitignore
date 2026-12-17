@@ -35,3 +35,5 @@ node_modules/
 capturas-agentes/
 # el lock de deno sí se versiona
 !deno.lock
+# salidas de la corrida (build/check): son artefactos, no se versionan
+*-out.txt
