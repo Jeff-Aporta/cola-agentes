@@ -1,6 +1,6 @@
 [
   {
     "tag": "cola-panel",
-    "file": "../js/components/cola/panel/cola-panel.json"
+    "file": "../src/js/components/cola/panel/cola-panel.json"
   }
 ]
