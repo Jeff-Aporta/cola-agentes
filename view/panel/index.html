@@ -30,14 +30,14 @@
   {
     "usuario": "Jeff-Aporta",
     "repo": "iswc-ui-kit",
-    "sha": "719c626932c95d3781b1758ef747bd4e5d223e2a",
+    "sha": "05cb8d9b5394667bbd49f1f08dbfb5ded45a5b21",
     "tipo": "componentes",
     "tags": ["iswc-app-shell", "iswc-button", "iswc-slider", "iswc-tag"]
   },
   {
     "usuario": "Jeff-Aporta",
     "repo": "iswc-data-kit",
-    "sha": "2ef9affee3a0d8c52859fde7378a249907261ebd",
+    "sha": "86ef16ea5fffe5b3bd864c4ebf41fb084eca95f5",
     "tipo": "componentes",
     "tags": ["iswc-data-grid"]
   }
@@ -45,7 +45,7 @@
 </script>
 <script type="module">
   // El arranque mínimo: los plugins de arriba se cargan solos y el observador ve lo que aparezca después.
-  const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@7cf2dd0cde45ec6bcce871f9163768ec20a2374a/dist/cdn/core/loader.min.mjs');
+  const { iswcLoader: L } = await import('https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@a5819970d89bffeec2694e47ac760e5cfeec591c/dist/cdn/core/loader.min.mjs');
   await L.cargarDeclarativos();
   await L.observar();
   // El componente del panel: el que publica este plugin (el mismo repo, servido por el servidor de la cola).
