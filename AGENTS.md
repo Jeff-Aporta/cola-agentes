@@ -18,7 +18,7 @@ Node >= 20, sin dependencias npm. El panel es un **plugin del kit** (`iswc-plugi
 
 ## Subproyectos
 
-- [cola-panel](src/js/components/cola/panel/cola-panel.md) — tag: cola-panel
+- [queue-panel](src/js/components/queue/panel/queue-panel.md) — tag: cola-panel
 
 ## Documentación
 
@@ -27,19 +27,30 @@ Node >= 20, sin dependencias npm. El panel es un **plugin del kit** (`iswc-plugi
 
 <!-- FIN ÍNDICE GENERADO POR migrar-agents.mjs -->
 
+## El idioma del código (autor, 11-dic-2026)
+
+- Los **ficheros, las carpetas y los identificadores** van en **inglés** (`src/queue/queue.mjs`, `createManager`,
+  `limit`, `keys`, `jobs`); los **comentarios y los documentos** en **español**; los **textos de la interfaz** y los
+  **valores** del estado de un trabajo (`en-cola`, `hecho`…) también en español (los muestra el panel).
+- Lo **público** no se rompe: el nombre del repo y del plugin, el tag `cola-panel`, el prefijo `cola-` y la ruta
+  publicada del módulo se quedan (el build publica el módulo en inglés también en la ruta vieja, como alias
+  temporal).
+- Las **claves viejas** de la configuración, del estado y de los cuerpos de la API se siguen leyendo
+  (`src/legacy-compat.mjs`) y las **rutas viejas** siguen funcionando: el periodo de gracia termina en la Ola 6.
+
 ## Estructura
 
 | Ruta | Qué es |
 |---|---|
-| `src/` | El código del producto: gestor, servidor, cola, launcher y el componente del panel (`src/js/components/cola/panel/`). |
+| `src/` | El código del producto, por dominio: `src/queue/` (la cola, el almacén y el gestor), `src/limits/` (las cotas y la franja), `src/execution/` (los nodos, el lanzador y los turnos pesados), `src/service/` (la configuración y el servidor) y el componente del panel (`src/js/components/queue/panel/`). |
 | `view/` | Las vistas HTML que sirve el producto: `view/panel/` (la vista del plugin) y `view/demo/` (la demo del playground). |
 | `agents/specs/` | Qué garantiza la cola (el contrato: qué entra, qué sale, qué límites y qué API). |
 | `agents/runbooks/` | Los procedimientos repetibles (uno por `.md`), con sus rutas PC/VPS y su informe fijo. |
 | `agents/skills/` | Las skills del repo (una por carpeta, con su `SKILL.md`), que se cargan antes de actuar. |
-| `agents/scripts/` | Los scripts de los procedimientos: `build.mjs` (el build del plugin con el conversor del kit), `build-scss.mjs` y los del formato (`check-formato.mjs`, `codemod-formato.mjs`, `tipos-formato.mjs`). |
-| `pruebas/` | Las pruebas del gate (`node --test pruebas/*.test.mjs`). |
+| `agents/scripts/` | Los scripts de los procedimientos: `build.mjs` (el build del plugin con el conversor del kit), `build-scss.mjs` y los del formato (`check-format.mjs`, `codemod-format.mjs`, `format-types.mjs`). |
+| `tests/` | Las pruebas del gate (`node --test tests/*.test.mjs`). |
 | `dist/cdn/` | Lo que el build publica y el servidor sirve en `/dist/cdn/*` (se versiona). |
-| `bin/` | La CLI (`cola`). |
+| `bin/` | La CLI (`bin/queue.mjs`). |
 | `.github/workflows/` | La CI: `avisar-vps.yml` avisa al VPS en cada push para que haga pull al momento. |
 
 ## La demo
@@ -50,10 +61,10 @@ La demo (el playground del plugin) vive en `view/demo/`: el catálogo en `view/d
 ## El formato del código (autor, 11-dic-2026)
 
 Tres reglas, en orden de importancia: **una sentencia por línea**, **un type por línea** y **`type` en vez de
-`interface`**. Los tipos del panel viven en `src/js/components/cola/panel/schemas.ts` (uno por línea).
+`interface`**. Los tipos del panel viven en `src/js/components/queue/panel/schemas.ts` (uno por línea).
 
-La regla **falla sola**: `agents/scripts/check-formato.mjs` las comprueba y `pruebas/formato.test.mjs` (en el gate)
-sale en rojo si alguien las rompe. Para el estado: `node agents/scripts/check-formato.mjs --repo .`.
+La regla **falla sola**: `agents/scripts/check-format.mjs` las comprueba y `tests/format.test.mjs` (en el gate)
+sale en rojo si alguien las rompe. Para el estado: `node agents/scripts/check-format.mjs --repo .`.
 
 ## El aviso al VPS (CI)
 
@@ -65,8 +76,8 @@ La plantilla vive en `dsh-agentes/despliegue/github/avisar-vps.yml` y los secret
 
 ```sh
 deno task check                          # el typecheck del componente (el kit se resuelve por CDN con su pin)
-node --test pruebas/*.test.mjs           # las pruebas del gate (Node puro, sin red)
-node agents/scripts/check-formato.mjs --repo .   # las tres reglas de formato
+node --test tests/*.test.mjs            # las pruebas del gate (Node puro, sin red)
+node agents/scripts/check-format.mjs --repo .   # las tres reglas de formato
 ```
 
 El índice maestro se verifica con la herramienta del estándar:

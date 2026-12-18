@@ -1,0 +1,27 @@
+{
+  "port": 4390,
+  "host": "127.0.0.1",
+  "dataDir": "./datos",
+  "limit": 2,
+  "tickMs": 5000,
+  "defaultQuotas": { "fiveHours": 90, "weekly": 90 },
+  "launcher": {
+    "command": "mi-agente --cwd {folder} --key-env {key} --prompt {brief}",
+    "unitsPerMinute": 1
+  },
+  "providers": [
+    {
+      "id": "proveedor-a",
+      "keys": [
+        { "name": "a1", "env": "PROVEEDOR_A_KEY_1", "quota5h": 300, "quotaWeekly": 3000, "maxAgents": 2 },
+        { "name": "a2", "env": "PROVEEDOR_A_KEY_2", "quota5h": 300, "quotaWeekly": 3000, "maxAgents": 2 }
+      ]
+    }
+  ],
+  "nodes": [
+    { "id": "local", "type": "local", "folder": ".", "limit": 2, "lend": false },
+    { "id": "remoto", "type": "ssh", "target": "usuario@servidor.example", "sshKey": "~/.ssh/id_ed25519", "folder": "/srv/agentes", "limit": 2, "lend": true }
+  ],
+  "timeWindow": { "active": false, "visible": false, "from": "21:00", "to": "06:00", "zone": "UTC" },
+  "heavyTurns": { "slots": 1, "cooldownMs": 15000 }
+}

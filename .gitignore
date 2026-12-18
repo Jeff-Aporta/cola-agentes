@@ -3,6 +3,7 @@
 .env.*
 !.env.example
 cola.config.json
+queue.config.json
 *.local.json
 secrets*.json
 claves*
@@ -21,7 +22,7 @@ datos/
 *.bak
 *.lock
 *.log
-turnos-pesados.json*
+heavy-turns.json*
 estado.json*
 # dependencias
 node_modules/
