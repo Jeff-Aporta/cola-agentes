@@ -51,9 +51,9 @@ const PLUGIN = {
   rutas: { '/cola': 'panel' },
   datos: {
     api: 'GET /api',
-    eventos: 'GET /eventos',
-    estado: 'GET /estado.json',
-    control: 'POST /tope, POST /pausa, POST /franja, POST /cola, POST /llaves/:nombre/*, POST /nodos/:id/probar',
+    events: 'GET /events',
+    state: 'GET /state.json',
+    control: 'POST /limit, POST /pause, POST /time-window, POST /queue, POST /keys/:name/*, POST /nodes/:id/test',
   },
 };
 
@@ -62,13 +62,34 @@ const informe = await construirApp({
   prefijo: 'cola',
   pin: PIN_KIT,
   cdn: CDN_KIT,
-  tags: { 'cola-panel': 'src/js/components/cola/panel/cola-panel.ts' },
+  tags: { 'cola-panel': 'src/js/components/queue/panel/queue-panel.ts' },
   html: [
     { archivo: 'view/panel/index.html', kit: [], app: ['cola-panel'] },
     { archivo: 'view/demo/panel/index.html', kit: [], app: ['cola-panel'] },
   ],
   plugin: PLUGIN,
 });
+
+/**
+ * La RUTA PUBLICADA del módulo no cambia en esta ola de la migración de idioma (la ruta vieja la consume el
+ * registro del kit y las vistas ya publicadas): el módulo que sale de la fuente en inglés se publica también
+ * en la ruta vieja, como alias temporal. Se retira en la ola siguiente, con el tag `queue-panel`.
+ */
+function publicarAliasRutaPublicada() {
+  const nuevo = join(RAIZ, 'dist', 'cdn', 'js', 'components', 'queue', 'panel');
+  const viejo = join(RAIZ, 'dist', 'cdn', 'js', 'components', 'cola', 'panel');
+  if (!existsSync(nuevo)) return 0;
+  mkdirSync(viejo, { recursive: true });
+  const pares = [['queue-panel.min.mjs', 'cola-panel.min.mjs'], ['queue-panel.css', 'cola-panel.css'], ['queue-panel.json', 'cola-panel.json']];
+  let n = 0;
+  for (const [de, a] of pares) {
+    const origen = join(nuevo, de);
+    if (!existsSync(origen)) continue;
+    copyFileSync(origen, join(viejo, a));
+    n++;
+  }
+  return n;
+}
 
 /**
  * El conversor del kit publica el manifiesto del plugin (`iswc-plugin/v1`); las vistas, los layouts,
@@ -129,6 +150,7 @@ function copiarManifiesto() {
 }
 
 const fichas = copiarFichas();
+const alias = publicarAliasRutaPublicada();
 copiarManifiesto();
 completarManifiesto();
-console.log(`[build] ${informe.entradas} entradas · ${informe.chunks} chunks · ${fichas} fichas · tags: ${informe.tags.join(', ')}`);
+console.log(`[build] ${informe.entradas} entradas · ${informe.chunks} chunks · ${fichas} fichas · ${alias} alias de ruta · tags: ${informe.tags.join(', ')}`);

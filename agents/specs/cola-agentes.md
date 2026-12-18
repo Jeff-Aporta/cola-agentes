@@ -25,13 +25,13 @@ Un trabajo se encola con un `brief` (la orden para el agente) y, si hace falta, 
 
 | Campo | Qué significa |
 |---|---|
-| `prioridad` | Orden de salida: **mayor primero** (0 por defecto). |
-| `depende` | Trabajos que tienen que estar `hecho` para que este pueda salir. |
-| `nodo` | Nodo donde se quiere que corra (si no, elige el que tenga sitio). |
-| `proveedor` | Proveedor de la llave con la que se ejecuta. |
-| `carpeta` | Carpeta de trabajo (si no, la del nodo). |
+| `priority` | Orden de salida: **mayor primero** (0 por defecto). |
+| `dependsOn` | Trabajos que tienen que estar `hecho` para que este pueda salir. |
+| `node` | Nodo donde se quiere que corra (si no, elige el que tenga sitio). |
+| `provider` | Proveedor de la llave con la que se ejecuta. |
+| `folder` | Carpeta de trabajo (si no, la del nodo). |
 
-- **Verifica**: encolar sin `brief` (o con un `brief` vacío) **se rechaza**; encolar con `depende` a un trabajo que no
+- **Verifica**: encolar sin `brief` (o con un `brief` vacío) **se rechaza**; encolar con `dependsOn` a un trabajo que no
   está `hecho` deja el trabajo **esperando** (no sale).
 
 ## 2. Los estados de un trabajo
@@ -39,12 +39,12 @@ Un trabajo se encola con un `brief` (la orden para el agente) y, si hace falta, 
 | Estado | Qué significa | Quién lo pone |
 |---|---|---|
 | `en-cola` | Espera sitio. | Al encolarlo, al reanudarlo o al levantarse una suspensión. |
-| `pausado` | Apartado a mano: no sale hasta que lo reanuden. | `POST /cola/:id/pausar`. |
+| `pausado` | Apartado a mano: no sale hasta que lo reanuden. | `POST /queue/:id/pause`. |
 | `corriendo` | Tiene un proceso en el nodo. | La cola, al lanzarlo. |
-| `suspendido` | Su llave no se puede usar: se aparta. | La cola (por cota) o `POST /llaves/:nombre/suspender`. |
+| `suspendido` | Su llave no se puede usar: se aparta. | La cola (por cota) o `POST /keys/:name/suspend`. |
 | `hecho` | Terminó con código de salida 0. | La cola, al cerrarse el proceso. |
 | `fallido` | Terminó con otro código de salida. | La cola, al cerrarse el proceso. |
-| `retirado` | Fuera de la cola para siempre. | `POST /cola/:id/retirar`. |
+| `retirado` | Fuera de la cola para siempre. | `POST /queue/:id/withdraw`. |
 
 Garantías de las transiciones:
 
@@ -70,17 +70,17 @@ Garantías de las transiciones:
 
 | Límite | Qué impide | Cómo se cambia |
 |---|---|---|
-| Tope global | Más de N agentes en paralelo en toda la cola. | `POST /tope {tope}` o `config.tope`. |
-| Tope por nodo | Más de N agentes en paralelo en un nodo. | `config.nodos[].tope`. |
-| Préstamo de cupos | Un nodo con `prestar: true` recibe trabajo de otro nodo que ya está lleno. | `config.nodos[].prestar`. |
-| Tope por llave | Más de N agentes usando la misma llave a la vez. | `config.proveedores[].llaves[].maxAgentes`. |
-| Pausa global | Detiene la cola y **devuelve a la cola** lo que corría. | `POST /pausa {pausa}`. |
-| Franja horaria | La cola **sí** trabaja dentro de la franja, aunque esté en pausa global. | `config.franja` (`activa`, `visible`, `desde`, `hasta`, `zona`). |
-| Cota por llave | Suspensionar una llave que pasó de su cota de uso. | `POST /llaves/:nombre/cota {cincoHoras?, semanal?}` (en % del cupo). |
+| Límite global | Más de N agentes en paralelo en toda la cola. | `POST /limit {limit}` o `config.limit`. |
+| Límite por nodo | Más de N agentes en paralelo en un nodo. | `config.nodes[].limit`. |
+| Préstamo de cupos | Un nodo con `lend: true` recibe trabajo de otro nodo que ya está lleno. | `config.nodes[].lend`. |
+| Límite por llave | Más de N agentes usando la misma llave a la vez. | `config.providers[].keys[].maxAgents`. |
+| Pausa global | Detiene la cola y **devuelve a la cola** lo que corría. | `POST /pause {pause}`. |
+| Franja horaria | La cola **sí** trabaja dentro de la franja, aunque esté en pausa global. | `config.timeWindow` (`active`, `visible`, `from`, `to`, `zone`). |
+| Cota por llave | Suspensionar una llave que pasó de su cota de uso. | `POST /keys/:name/quota {fiveHours?, weekly?}` (en % del cupo). |
 
 Garantías:
 
-- **Nunca se supera el tope global**, ni el de un nodo, ni el de una llave.
+- **Nunca se supera el límite global**, ni el de un nodo, ni el de una llave.
 - **La pausa global no mata el trabajo**: lo que corría vuelve a `en-cola` y conserva sus intentos.
 - **Un nodo preferido que está lleno cede a otro que preste cupos**; si no hay ninguno con sitio, el trabajo espera.
 - **La franja manda sobre la pausa global** (dentro de la franja se trabaja).
@@ -92,7 +92,7 @@ Garantías:
 - **La suspensión automática se levanta sola** cuando el uso baja de la cota.
 - **La suspensión manual no se levanta sola**: hay que reanudarla (y se puede **forzar** aunque el uso siga pasando la
   cota).
-- El uso también se puede **reportar desde fuera** (`POST /llaves/:nombre/uso {unidades}`), para lo que se consume en
+- El uso también se puede **reportar desde fuera** (`POST /keys/:name/usage {units}`), para lo que se consume en
   otro sitio.
 
 - **Verifica**: una llave con la cota al 100 % y uso registrado se suspende; un trabajo que corre con esa llave se aparta
@@ -101,9 +101,9 @@ Garantías:
 ## 6. Los nodos
 
 - Un nodo es **local** o **remoto por SSH** (con su llave por ruta, su puerto y su carpeta).
-- Se dan de **alta**, se prueban (`POST /nodos/:id/probar`) y se dan de **baja** desde la API.
+- Se dan de **alta**, se prueban (`POST /nodes/:id/test`) y se dan de **baja** desde la API.
 - La llave SSH se pasa **por ruta**, nunca por contenido; el comando remoto se lanza por SSH con `BatchMode`.
-- El comando del agente se arma desde una **plantilla** (`{brief}`, `{carpeta}`, `{llave}`): el `{llave}` es el **nombre**
+- El comando del agente se arma desde una **plantilla** (`{brief}`, `{folder}`, `{key}`): el `{key}` es el **nombre**
   de la variable de entorno, nunca su valor (el valor no viaja en la línea de comandos).
 
 ## 7. Los turnos pesados
@@ -118,9 +118,9 @@ Los procesos pesados (pruebas, builds) no se lanzan sueltos: pasan por un **sem�
 
 ## 8. El contrato de la API
 
-- Todo es **JSON**; el estado completo vive en `GET /estado.json` y la lista de rutas en `GET /api`.
-- `GET /eventos` es un **flujo SSE**: cada cambio de estado se emite entero (el panel se actualiza solo).
-- Con `COLA_ADMIN_TOKEN` definido, **todo `POST` lo exige** (`Authorization: Bearer <token>` o `X-Cola-Token`); sin
+- Todo es **JSON**; el estado completo vive en `GET /state.json` y la lista de rutas en `GET /api`.
+- `GET /events` es un **flujo SSE**: cada cambio de estado se emite entero (el panel se actualiza solo).
+- Con `COLA_ADMIN_TOKEN` definido, **todo `POST` lo exige** (`Authorization: Bearer <token>` o `X-Queue-Token`); sin
   token configurado, la API es abierta (y el panel se sirve en `/`).
 - La API encola, retira, pausa, reanuda, cambia prioridades, ajusta topes y cotas, da de alta nodos y mueve la franja.
 
@@ -137,12 +137,12 @@ Los procesos pesados (pruebas, builds) no se lanzan sueltos: pasan por un **sem�
 
 | # | Qué se observa | Cómo se comprueba |
 |---|---|---|
-| R1 | Un trabajo sin `brief` se rechaza. | `POST /cola` responde con error. |
+| R1 | Un trabajo sin `brief` se rechaza. | `POST /queue` responde con error. |
 | R2 | El trabajo de mayor prioridad sale antes. | Con dos trabajos en cola, el primero en `corriendo` es el de mayor prioridad. |
 | R3 | Un trabajo con dependencia pendiente no sale. | Sigue en `en-cola` mientras su dependencia no está `hecho`. |
-| R4 | Nunca se supera el tope. | El número de trabajos en `corriendo` es ≤ al tope. |
+| R4 | Nunca se supera el límite. | El número de trabajos en `corriendo` es ≤ al límite. |
 | R5 | La pausa global devuelve el trabajo a la cola. | Tras pausar, lo que corría pasa a `en-cola` (y conserva sus intentos). |
 | R6 | La cota suspende la llave y el trabajo se aparta. | La llave queda `suspendida` y su trabajo en `suspendido`. |
 | R7 | Al reiniciar, nada queda `corriendo`. | Tras arrancar la cola, no hay trabajos en `corriendo` sin proceso. |
-| R8 | Un trabajo terminado con código 0 está `hecho`; con otro código, `fallido`. | `codigo` y `estado` del trabajo. |
-| R9 | La API rechaza un `POST` sin el token cuando hay token configurado. | `POST /cola` sin cabecera → error. |
+| R8 | Un trabajo terminado con código 0 está `hecho`; con otro código, `fallido`. | `exitCode` y `status` del trabajo. |
+| R9 | La API rechaza un `POST` sin el token cuando hay token configurado. | `POST /queue` sin cabecera → error. |
