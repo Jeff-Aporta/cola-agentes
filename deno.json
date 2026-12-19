@@ -39,6 +39,7 @@
   "tasks": {
     "build:scss": "deno run -A agents/scripts/build-scss.mjs",
     "build": "deno task build:scss && deno run -A agents/scripts/build.mjs",
+    "salud": "deno run -A --no-check \"https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@1f5cdfeefba6d2eea718b69abb462c37c9221bd4/agents/scripts/salud.ts\"",
     "check": "deno check src/js/",
     "serve": "deno run -A jsr:@std/http@1/file-server -p 4400 --host 127.0.0.1"
   }

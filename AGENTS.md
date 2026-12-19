@@ -16,6 +16,10 @@ Node >= 20, sin dependencias npm. El panel es un **plugin del kit** (`iswc-plugi
 
 - [SKILL](agents/skills/cola-agentes/SKILL.md) — Usar la cola de agentes para mandar un encargo y seguirlo: cómo se encola, cómo se mira, qué hacer cuando el trabajo no sale, cómo se levanta uno que falló y cómo se retira. Úsala cuando haya que encolar un trabajo, comprobar si un encargo corre, entender por qué la cola no avanza o cerrar un encargo. El estado de la cola NO se edita a mano: todo pasa por la API.
 
+## Herramientas y scripts
+
+- [README](agents/salud/README.md) — Esta carpeta es el **semillero de los chequeos de salud** de la API de la cola: el contexto
+
 ## Subproyectos
 
 - [queue-panel](src/js/components/queue/panel/queue-panel.md) — tag: cola-panel
