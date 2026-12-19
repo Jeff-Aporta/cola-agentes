@@ -2,16 +2,20 @@
 // el índice maestro `AGENTS.md` sin huérfanos y la demo apuntando a lo que el build publica.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
+import { tempFolder } from './helpers.mjs';
 
 const RAIZ = join(import.meta.dirname, '..');
 
+/** Las carpetas que NO son del repo (el worktree que vive dentro, los artefactos, las dependencias). */
+const IGNORADAS = ['.git', '.worktrees', 'node_modules', 'dist', '.tmp', '.tmp-scss', '.cache'];
+
 /** Todos los `.md` del repo (los que el índice maestro tiene que nombrar). */
-function mds(dir = RAIZ) {
+export function mds(dir = RAIZ) {
   const salida = [];
   for (const nombre of readdirSync(dir)) {
-    if (['.git', 'node_modules', 'dist', '.tmp', '.tmp-scss', '.cache'].includes(nombre)) continue;
+    if (IGNORADAS.includes(nombre)) continue;
     const p = join(dir, nombre);
     if (statSync(p).isDirectory()) salida.push(...mds(p));
     else if (nombre.endsWith('.md')) salida.push(p);
@@ -55,4 +59,14 @@ test('estructura: `AGENTS.md` es el índice maestro y no deja huérfanos', () =>
     const rel = relative(RAIZ, md).replace(/\\/g, '/');
     assert.ok(texto.includes(rel), `«${rel}» está en el índice maestro`);
   }
+});
+
+test('estructura: el escaneo de `.md` ignora el worktree que vive dentro del repo', () => {
+  const raiz = tempFolder();
+  mkdirSync(join(raiz, '.worktrees', 'wt-encargo'), { recursive: true });
+  writeFileSync(join(raiz, '.worktrees', 'wt-encargo', 'AGENTS.md'), '# el worktree\n');
+  writeFileSync(join(raiz, 'guia.md'), '# la guía\n');
+  const dentro = mds(raiz).map((p) => relative(raiz, p).replace(/\\/g, '/'));
+  rmSync(raiz, { recursive: true, force: true });
+  assert.deepEqual(dentro, ['guia.md'], 'el worktree de dentro no son `.md` del repo');
 });
