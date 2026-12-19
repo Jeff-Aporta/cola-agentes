@@ -1,0 +1,60 @@
+{
+  "app": "cola-agentes",
+  "api": "cola-agentes",
+  "admin": "admin-cola-agentes",
+  "intervaloMin": 30,
+  "checks": [
+    {
+      "caso": "panel-carga",
+      "descripcion": "La API arranca y sirve el panel web (la vista del plugin)",
+      "tipo": "comando",
+      "comando": "node agents/scripts/salud-api.mjs panel",
+      "criterio": "El comando sale con codigo 0: la API arranca en un puerto efimero y GET / responde 200 con el panel (el tag <cola-panel>)",
+      "intervaloMin": 30,
+      "timeoutMs": 60000,
+      "reconfirmacion": {
+        "cadaMin": 1,
+        "holguraMin": 2
+      }
+    },
+    {
+      "caso": "estado-cola",
+      "descripcion": "La API responde con el estado de la cola (trabajos, nodos, llaves y limite)",
+      "tipo": "comando",
+      "comando": "node agents/scripts/salud-api.mjs estado",
+      "criterio": "El comando sale con codigo 0: GET /state.json responde 200 y trae jobs, nodes, keys y limit",
+      "intervaloMin": 30,
+      "timeoutMs": 60000,
+      "reconfirmacion": {
+        "cadaMin": 1,
+        "holguraMin": 2
+      }
+    },
+    {
+      "caso": "catalogo-rutas",
+      "descripcion": "La API publica su catalogo de rutas (el contrato que consume el panel)",
+      "tipo": "comando",
+      "comando": "node agents/scripts/salud-api.mjs rutas",
+      "criterio": "El comando sale con codigo 0: GET /api responde 200 y lista POST /queue y GET /state.json",
+      "intervaloMin": 30,
+      "timeoutMs": 60000,
+      "reconfirmacion": {
+        "cadaMin": 1,
+        "holguraMin": 2
+      }
+    },
+    {
+      "caso": "encolado",
+      "descripcion": "La API encola un trabajo y ese trabajo aparece en el estado",
+      "tipo": "comando",
+      "comando": "node agents/scripts/salud-api.mjs encolado",
+      "criterio": "El comando sale con codigo 0: POST /queue responde 200 con id y el trabajo sale en GET /state.json",
+      "intervaloMin": 30,
+      "timeoutMs": 60000,
+      "reconfirmacion": {
+        "cadaMin": 1,
+        "holguraMin": 2
+      }
+    }
+  ]
+}
