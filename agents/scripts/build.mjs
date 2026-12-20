@@ -26,7 +26,7 @@ const cfg = JSON.parse(readFileSync(join(RAIZ, 'deno.json'), 'utf8'));
 const version = cfg.version ?? '0.1.0';
 
 /** Los tags que la vista del panel necesita: los que publica la app (el resto los pide la propia vista). */
-const TAGS_VISTA = ['cola-panel'];
+const TAGS_VIEW = ['cola-panel'];
 
 /** Lo que el plugin declara de sí mismo: el manifiesto publicado lo lleva entero (`iswc-plugin/v1`). */
 const PLUGIN = {
@@ -38,7 +38,7 @@ const PLUGIN = {
     panel: {
       titulo: 'Panel de la cola de agentes',
       ruta: 'view/panel/index.html',
-      tags: TAGS_VISTA,
+      tags: TAGS_VIEW,
       layout: 'panel',
     },
   },
@@ -75,17 +75,17 @@ const informe = await construirApp({
  * registro del kit y las vistas ya publicadas): el módulo que sale de la fuente en inglés se publica también
  * en la ruta vieja, como alias temporal. Se retira en la ola siguiente, con el tag `queue-panel`.
  */
-function publicarAliasRutaPublicada() {
-  const nuevo = join(RAIZ, 'dist', 'cdn', 'js', 'components', 'queue', 'panel');
-  const viejo = join(RAIZ, 'dist', 'cdn', 'js', 'components', 'cola', 'panel');
-  if (!existsSync(nuevo)) return 0;
-  mkdirSync(viejo, { recursive: true });
+function publishLegacyRouteAlias() {
+  const current = join(RAIZ, 'dist', 'cdn', 'js', 'components', 'queue', 'panel');
+  const legacy = join(RAIZ, 'dist', 'cdn', 'js', 'components', 'cola', 'panel');
+  if (!existsSync(current)) return 0;
+  mkdirSync(legacy, { recursive: true });
   const pares = [['queue-panel.min.mjs', 'cola-panel.min.mjs'], ['queue-panel.css', 'cola-panel.css'], ['queue-panel.json', 'cola-panel.json']];
   let n = 0;
   for (const [de, a] of pares) {
-    const origen = join(nuevo, de);
-    if (!existsSync(origen)) continue;
-    copyFileSync(origen, join(viejo, a));
+    const source = join(current, de);
+    if (!existsSync(source)) continue;
+    copyFileSync(source, join(legacy, a));
     n++;
   }
   return n;
@@ -97,30 +97,30 @@ function publicarAliasRutaPublicada() {
  * (el pin actual del kit solo publica el tag, el cargador y las dependencias).
  */
 function completarManifiesto() {
-  const ruta = join(RAIZ, 'dist', 'cdn', 'plugin.json');
-  if (!existsSync(ruta)) return;
-  const manifiesto = JSON.parse(readFileSync(ruta, 'utf8'));
-  for (const clave of ['vistas', 'layouts', 'rutas', 'datos']) {
-    if (manifiesto[clave] === undefined && PLUGIN[clave] !== undefined) manifiesto[clave] = PLUGIN[clave];
+  const pluginPath = join(RAIZ, 'dist', 'cdn', 'plugin.json');
+  if (!existsSync(pluginPath)) return;
+  const manifest = JSON.parse(readFileSync(pluginPath, 'utf8'));
+  for (const key of ['vistas', 'layouts', 'rutas', 'datos']) {
+    if (manifest[key] === undefined && PLUGIN[key] !== undefined) manifest[key] = PLUGIN[key];
   }
-  writeFileSync(ruta, `${JSON.stringify(manifiesto)}\n`);
+  writeFileSync(pluginPath, `${JSON.stringify(manifest)}\n`);
 }
 
 /** La ficha del componente (iswc-preview/v1) va junto a su módulo, como en las LIB del kit. */
-function copiarFichas() {
+function copyCards() {
   const base = join(RAIZ, 'src', 'js', 'components');
   if (!existsSync(base)) return 0;
   let n = 0;
   const pila = [base];
   while (pila.length) {
     const dir = pila.pop();
-    for (const nombre of readdirSync(dir)) {
-      const p = join(dir, nombre);
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name);
       if (statSync(p).isDirectory()) {
         pila.push(p);
         continue;
       }
-      if (!nombre.endsWith('.json')) continue;
+      if (!name.endsWith('.json')) continue;
       const destino = join(RAIZ, 'dist', 'cdn', relative(join(RAIZ, 'src'), p));
       mkdirSync(dirname(destino), { recursive: true });
       copyFileSync(p, destino);
@@ -135,22 +135,22 @@ function copiarFichas() {
  * La fuente vive en `view/demo/manifest.json` (la demo, dentro de `view/`); la copia publicada
  * apunta a las fichas de `dist/cdn/`, con las rutas relativas a `dist/cdn/demo/`.
  */
-function copiarManifiesto() {
-  const CARPETA_DEMO = join(RAIZ, 'view', 'demo');
-  const manifiesto = join(CARPETA_DEMO, 'manifest.json');
-  if (!existsSync(manifiesto)) return;
-  const SALIDA = join(RAIZ, 'dist', 'cdn', 'demo');
-  mkdirSync(SALIDA, { recursive: true });
-  const publicado = JSON.parse(readFileSync(manifiesto, 'utf8')).map((e) => {
-    const enRaiz = relative(RAIZ, resolve(CARPETA_DEMO, e.file));
+function copyManifest() {
+  const DEMO_DIR = join(RAIZ, 'view', 'demo');
+  const manifestPath = join(DEMO_DIR, 'manifest.json');
+  if (!existsSync(manifestPath)) return;
+  const OUT_DIR = join(RAIZ, 'dist', 'cdn', 'demo');
+  mkdirSync(OUT_DIR, { recursive: true });
+  const published = JSON.parse(readFileSync(manifestPath, 'utf8')).map((e) => {
+    const enRaiz = relative(RAIZ, resolve(DEMO_DIR, e.file));
     const enCdn = enRaiz.startsWith('src/') ? enRaiz.slice('src/'.length) : enRaiz;
-    return { ...e, file: barras(relative(SALIDA, join(RAIZ, 'dist', 'cdn', enCdn))) };
+    return { ...e, file: barras(relative(OUT_DIR, join(RAIZ, 'dist', 'cdn', enCdn))) };
   });
-  writeFileSync(join(SALIDA, 'manifest.json'), `${JSON.stringify(publicado, null, 2)}\n`);
+  writeFileSync(join(OUT_DIR, 'manifest.json'), `${JSON.stringify(published, null, 2)}\n`);
 }
 
-const fichas = copiarFichas();
-const alias = publicarAliasRutaPublicada();
-copiarManifiesto();
+const cards = copyCards();
+const alias = publishLegacyRouteAlias();
+copyManifest();
 completarManifiesto();
-console.log(`[build] ${informe.entradas} entradas · ${informe.chunks} chunks · ${fichas} fichas · ${alias} alias de ruta · tags: ${informe.tags.join(', ')}`);
+console.log(`[build] ${informe.entradas} entradas · ${informe.chunks} chunks · ${cards} fichas · ${alias} alias de ruta · tags: ${informe.tags.join(', ')}`);
