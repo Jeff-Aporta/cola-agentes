@@ -15,7 +15,7 @@
 
 import { readFileSync, writeFileSync } from 'node:fs';
 import { relative, sep } from 'node:path';
-import { enmascararLineas } from './check-format.mjs';
+import { maskLines } from './check-format.mjs';
 
 const RE_DECL = /(?:^|[;}])[ \t]*(export[ \t]+)?(declare[ \t]+)?(type|interface)[ \t]+([A-Za-z_$][\w$]*)/g;
 
@@ -91,9 +91,9 @@ function limpiarComentario(linea) {
 export function aplicar(texto) {
   const eol = texto.includes('\r\n') ? '\r\n' : '\n';
   const lineas = texto.split(/\r?\n/);
-  const codigo = enmascararLineas(lineas);
+  const codigo = maskLines(lineas);
   /** @type {string[]} */
-  const salida = [];
+  const out = [];
   let cambios = 0;
   let n = 0;
   while (n < lineas.length) {
@@ -102,7 +102,7 @@ export function aplicar(texto) {
     RE_DECL.lastIndex = 0;
     const m = RE_DECL.exec(cod);
     if (!m || m[3] === undefined || m[4] === undefined) {
-      salida.push(linea);
+      out.push(linea);
       n++;
       continue;
     }
@@ -112,7 +112,7 @@ export function aplicar(texto) {
     while (i < cod.length && /[ \t]/.test(cod[i])) i++;
     i += m[4].length;
     while (i < cod.length && /[ \t]/.test(cod[i])) i++;
-    let genericos = '';
+    let generics = '';
     if (cod[i] === '<') {
       let nivel = 0;
       const ini = i;
@@ -123,7 +123,7 @@ export function aplicar(texto) {
           if (nivel === 0) { i++; break; }
         }
       }
-      genericos = linea.slice(ini, i);
+      generics = linea.slice(ini, i);
     }
     while (i < cod.length && /[ \t]/.test(cod[i])) i++;
     let extiende = '';
@@ -135,7 +135,7 @@ export function aplicar(texto) {
       i++;
       while (i < cod.length && /[ \t]/.test(cod[i])) i++;
     }
-    const nombre = m[4];
+    const name = m[4];
     const esInterface = m[3] === 'interface';
     if (cod[i] === '{') {
       let nivel = 0;
@@ -153,13 +153,13 @@ export function aplicar(texto) {
         if (nivel === 0) break;
       }
       if (lineaCorte < 0) {
-        salida.push(linea);
+        out.push(linea);
         n++;
         continue;
       }
       const soloUnaLinea = n === j;
       if (soloUnaLinea && !esInterface) {
-        salida.push(linea);
+        out.push(linea);
         n++;
         continue;
       }
@@ -183,12 +183,12 @@ export function aplicar(texto) {
       }
       const agrupado = agruparComentarios(interior);
       const cuerpo = '{ ' + agrupado.map(limpiarComentario).join(' ') + ' }';
-      const cola = lineas[j].slice(lineaCorte + 1).trim();
-      const cierra = cola.startsWith(';') ? ';' : '';
+      const tail = lineas[j].slice(lineaCorte + 1).trim();
+      const closing = tail.startsWith(';') ? ';' : '';
       const partes = [];
       if (extiende) partes.push(extiende.replace(/^extends\s*/, '').trim());
       partes.push(cuerpo);
-      salida.push(`${prefijo}type ${nombre}${genericos} = ${partes.join(' & ')}${cierra}`);
+      out.push(`${prefijo}type ${name}${generics} = ${partes.join(' & ')}${closing}`);
       cambios++;
       n = j + 1;
       continue;
@@ -207,22 +207,22 @@ export function aplicar(texto) {
       if (corte >= 0) break;
     }
     if (corte < 0) {
-      salida.push(linea);
+      out.push(linea);
       n++;
       continue;
     }
     if (n === j && !esInterface) {
-      salida.push(linea);
+      out.push(linea);
       n++;
       continue;
     }
     const ini = i;
-    const textoValor = lineas.slice(n, j + 1).map((l, k) => (k === 0 ? l.slice(ini) : l)).join(' ').replace(/\s+/g, ' ').replace(/,\s*\)/g, ')').trim();
-    salida.push(`${prefijo}type ${nombre}${genericos} = ${textoValor}`);
+    const valueText = lineas.slice(n, j + 1).map((l, k) => (k === 0 ? l.slice(ini) : l)).join(' ').replace(/\s+/g, ' ').replace(/,\s*\)/g, ')').trim();
+    out.push(`${prefijo}type ${name}${generics} = ${valueText}`);
     cambios++;
     n = j + 1;
   }
-  return { texto: salida.join(eol), cambios };
+  return { texto: out.join(eol), cambios };
 }
 
 if (process.argv[1] && process.argv[1].endsWith('format-types.mjs')) {
@@ -230,10 +230,10 @@ if (process.argv[1] && process.argv[1].endsWith('format-types.mjs')) {
   const opt = (/** @type {string} */ n, /** @type {string} */ d) => { const i = args.indexOf(n); return i >= 0 ? args[i + 1] : d; };
   const REPO = opt('--repo', '');
   const APLICAR = args.includes('--aplicar');
-  const { ficherosCodigo } = await import('./check-format.mjs');
+  const { codeFiles } = await import('./check-format.mjs');
   let ficheros = 0;
   let cambios = 0;
-  for (const f of ficherosCodigo(REPO)) {
+  for (const f of codeFiles(REPO)) {
     const t = readFileSync(f, 'utf8');
     const r = aplicar(t);
     if (!r.cambios) continue;

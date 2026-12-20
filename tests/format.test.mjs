@@ -3,12 +3,12 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { join } from 'node:path';
-import { analizarRepo } from '../agents/scripts/check-format.mjs';
+import { analyzeRepo } from '../agents/scripts/check-format.mjs';
 
 const RAIZ = join(import.meta.dirname, '..');
 
 test('formato: el repo cumple las tres reglas de formato del autor', () => {
-  const informe = analizarRepo(RAIZ);
+  const informe = analyzeRepo(RAIZ);
   const detalle = informe.violaciones.map((v) => `  ${v.archivo.replace(RAIZ, '.')}:${v.linea} [${v.regla}] ${v.detalle}`).join('\n');
   assert.equal(informe.violaciones.length, 0, `violaciones de formato:\n${detalle}`);
 });

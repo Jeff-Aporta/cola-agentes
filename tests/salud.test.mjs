@@ -17,19 +17,19 @@ test('salud: la suite declara la API, su admin y sus casos base', () => {
   assert.ok(suite.admin, 'la suite dice quien atiende los fallos');
   assert.ok(suite.intervaloMin > 0, 'la suite tiene su intervalo');
   assert.ok(Array.isArray(suite.checks) && suite.checks.length > 0, 'la suite tiene casos base');
-  for (const chequeo of suite.checks) {
-    assert.ok(chequeo.caso, 'cada caso tiene nombre');
-    assert.ok(chequeo.criterio, `«${chequeo.caso}» dice que se considera que pasa`);
-    assert.ok(['comando', 'endpoint', 'funcion'].includes(chequeo.tipo), `«${chequeo.caso}» tiene un tipo valido`);
-    assert.ok(chequeo.reconfirmacion?.cadaMin > 0, `«${chequeo.caso}» tiene su temporizador de reconfirmacion`);
+  for (const check of suite.checks) {
+    assert.ok(check.caso, 'cada caso tiene nombre');
+    assert.ok(check.criterio, `«${check.caso}» dice que se considera que pasa`);
+    assert.ok(['comando', 'endpoint', 'funcion'].includes(check.tipo), `«${check.caso}» tiene un tipo valido`);
+    assert.ok(check.reconfirmacion?.cadaMin > 0, `«${check.caso}» tiene su temporizador de reconfirmacion`);
   }
 });
 
 test('salud: cada caso base de la suite se cumple de verdad', () => {
-  for (const chequeo of suite.checks) {
-    if (chequeo.tipo !== 'comando') continue;
-    const partes = chequeo.comando.split(' ').filter(Boolean);
-    const salida = execFileSync(partes[0], partes.slice(1), { cwd: RAIZ, encoding: 'utf8' });
-    assert.match(salida, /verde/, `«${chequeo.caso}» pasa: ${salida.trim()}`);
+  for (const check of suite.checks) {
+    if (check.tipo !== 'comando') continue;
+    const partes = check.comando.split(' ').filter(Boolean);
+    const output = execFileSync(partes[0], partes.slice(1), { cwd: RAIZ, encoding: 'utf8' });
+    assert.match(output, /verde/, `«${check.caso}» pasa: ${output.trim()}`);
   }
 });

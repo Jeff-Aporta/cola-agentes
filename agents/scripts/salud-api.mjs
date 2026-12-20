@@ -22,30 +22,30 @@ export const CASOS = ['panel', 'estado', 'rutas', 'encolado'];
  * Un spawner falso: el chequeo de salud NO lanza procesos (solo mira la API).
  * @returns {any} La funcion de lanzamiento.
  */
-function spawnerFalso() {
-  const lanzar = () => {
-    const hijo = new EventEmitter();
-    hijo.stdout = new EventEmitter();
-    hijo.stderr = new EventEmitter();
-    hijo.kill = () => hijo.emit('close', null);
-    return hijo;
+function fakeSpawner() {
+  const launch = () => {
+    const child = new EventEmitter();
+    child.stdout = new EventEmitter();
+    child.stderr = new EventEmitter();
+    child.kill = () => child.emit('close', null);
+    return child;
   };
-  return lanzar;
+  return launch;
 }
 
 /**
  * Arranca la API en un puerto efimero (los datos, en una carpeta temporal).
- * @returns {Promise<{base: string, manager: any, server: any, datos: string}>} La API viva.
+ * @returns {Promise<{base: string, manager: any, server: any, dataDir: string}>} La API viva.
  */
-async function arrancar() {
-  const datos = mkdtempSync(join(tmpdir(), 'cola-salud-'));
-  const config = loadConfig({ path: join(datos, 'no-existe.json'), env: {} });
-  Object.assign(config, { port: 0, host: '127.0.0.1', dataDir: datos, tickMs: 1e9 });
-  const manager = createManager(config, { spawner: spawnerFalso() });
+async function start() {
+  const dataDir = mkdtempSync(join(tmpdir(), 'cola-salud-'));
+  const config = loadConfig({ path: join(dataDir, 'no-existe.json'), env: {} });
+  Object.assign(config, { port: 0, host: '127.0.0.1', dataDir, tickMs: 1e9 });
+  const manager = createManager(config, { spawner: fakeSpawner() });
   const server = createServer(manager);
   await new Promise((ok) => server.listen(config.port, config.host, ok));
-  const puerto = server.address().port;
-  return { base: `http://127.0.0.1:${puerto}`, manager, server, datos };
+  const port = server.address().port;
+  return { base: `http://127.0.0.1:${port}`, manager, server, dataDir };
 }
 
 /**
@@ -54,31 +54,31 @@ async function arrancar() {
  * @param {string} base - La base de la API.
  * @returns {Promise<{ok: boolean, detalle: string}>} El resultado del caso.
  */
-async function comprobar(caso, base) {
-  if (caso === 'panel') {
+async function check(caseName, base) {
+  if (caseName === 'panel') {
     const res = await fetch(`${base}/`);
-    const cuerpo = await res.text();
-    const conPanel = cuerpo.includes('<cola-panel>');
-    return { ok: res.status === 200 && conPanel, detalle: `http=${res.status} con el panel=${conPanel}` };
+    const body = await res.text();
+    const withPanel = body.includes('<cola-panel>');
+    return { ok: res.status === 200 && withPanel, detalle: `http=${res.status} con el panel=${withPanel}` };
   }
-  if (caso === 'estado') {
+  if (caseName === 'estado') {
     const res = await fetch(`${base}/state.json`);
     const doc = await res.json();
-    const bien = Array.isArray(doc.jobs) && Array.isArray(doc.nodes) && Array.isArray(doc.keys) && typeof doc.limit === 'number';
-    return { ok: res.status === 200 && bien, detalle: `http=${res.status} con el estado=${bien}` };
+    const good = Array.isArray(doc.jobs) && Array.isArray(doc.nodes) && Array.isArray(doc.keys) && typeof doc.limit === 'number';
+    return { ok: res.status === 200 && good, detalle: `http=${res.status} con el estado=${good}` };
   }
-  if (caso === 'rutas') {
+  if (caseName === 'rutas') {
     const res = await fetch(`${base}/api`);
     const doc = await res.json();
-    const encola = doc.some((ruta) => ruta.method === 'POST' && ruta.path === '/queue');
-    const estado = doc.some((ruta) => ruta.method === 'GET' && ruta.path === '/state.json');
-    return { ok: res.status === 200 && encola && estado, detalle: `http=${res.status} con /queue=${encola} y /state.json=${estado}` };
+    const enqueue = doc.some((route) => route.method === 'POST' && route.path === '/queue');
+    const state = doc.some((route) => route.method === 'GET' && route.path === '/state.json');
+    return { ok: res.status === 200 && enqueue && state, detalle: `http=${res.status} con /queue=${enqueue} y /state.json=${state}` };
   }
   const res = await fetch(`${base}/queue`, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ brief: 'chequeo de salud', priority: 1 }) });
   const doc = await res.json();
-  const estado = await (await fetch(`${base}/state.json`)).json();
-  const enCola = estado.jobs.some((job) => job.id === doc.id);
-  return { ok: res.status === 200 && typeof doc.id === 'string' && enCola, detalle: `http=${res.status} encolado=${doc.id ?? 'sin id'} en el estado=${enCola}` };
+  const state = await (await fetch(`${base}/state.json`)).json();
+  const inQueue = state.jobs.some((job) => job.id === doc.id);
+  return { ok: res.status === 200 && typeof doc.id === 'string' && inQueue, detalle: `http=${res.status} encolado=${doc.id ?? 'sin id'} en el estado=${inQueue}` };
 }
 
 const caso = process.argv[2] ?? '';
@@ -87,15 +87,15 @@ if (!CASOS.includes(caso)) {
   process.exit(2);
 }
 
-const api = await arrancar();
-let resultado = { ok: false, detalle: 'el caso no se pudo comprobar' };
+const api = await start();
+let result = { ok: false, detalle: 'el caso no se pudo comprobar' };
 try {
-  resultado = await comprobar(caso, api.base);
+  result = await check(caso, api.base);
 } catch (error) {
-  resultado = { ok: false, detalle: error instanceof Error ? error.message : String(error) };
+  result = { ok: false, detalle: error instanceof Error ? error.message : String(error) };
 }
 api.manager.shutdown();
 api.server.close();
-rmSync(api.datos, { recursive: true, force: true });
-console.log(`[salud] ${caso}: ${resultado.ok ? 'verde' : 'rojo'} (${resultado.detalle})`);
-process.exit(resultado.ok ? 0 : 1);
+rmSync(api.dataDir, { recursive: true, force: true });
+console.log(`[salud] ${caso}: ${result.ok ? 'verde' : 'rojo'} (${result.detalle})`);
+process.exit(result.ok ? 0 : 1);

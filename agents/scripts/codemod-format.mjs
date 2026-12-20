@@ -18,7 +18,7 @@
  */
 
 import { readFileSync, writeFileSync } from 'node:fs';
-import { enmascararLineas } from './check-format.mjs';
+import { maskLines } from './check-format.mjs';
 import { relative, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -42,7 +42,7 @@ const ES_MODULO = !process.argv[1] || fileURLToPath(import.meta.url) !== process
  */
 export function partirLinea(linea, codigo) {
   let dentroParen = 0;
-  let dentroLlave = 0;
+  let insideBrace = 0;
   /** @type {number[]} */
   const cortes = [];
   for (let i = 0; i < codigo.length; i++) {
@@ -53,9 +53,9 @@ export function partirLinea(linea, codigo) {
     // objeto o de un predicado de tipo se tomaban como sentencias a separar (y se partía el tipo).
     if (c === '(' || c === '[') dentroParen++;
     else if (c === ')' || c === ']') dentroParen = Math.max(0, dentroParen - 1);
-    else if (c === '{') dentroLlave++;
-    else if (c === '}') dentroLlave = Math.max(0, dentroLlave - 1);
-    else if (c === ';' && dentroParen === 0 && dentroLlave === 0) {
+    else if (c === '{') insideBrace++;
+    else if (c === '}') insideBrace = Math.max(0, insideBrace - 1);
+    else if (c === ';' && dentroParen === 0 && insideBrace === 0) {
       const resto = codigo.slice(i + 1).trim();
       if (resto) cortes.push(i + 1);
     }
@@ -64,14 +64,14 @@ export function partirLinea(linea, codigo) {
   const ind = linea.match(/^[ \t]*/)?.[0] ?? '';
   /** @type {string[]} */
   const out = [];
-  let desde = 0;
+  let from = 0;
   for (const corte of cortes) {
-    const trozo = linea.slice(desde, corte).trimEnd();
-    out.push(out.length === 0 ? trozo : (trozo === '' ? '' : ind + trozo.trim()));
-    desde = corte;
+    const chunk = linea.slice(from, corte).trimEnd();
+    out.push(out.length === 0 ? chunk : (chunk === '' ? '' : ind + chunk.trim()));
+    from = corte;
   }
-  const ultimo = linea.slice(desde).trimEnd();
-  out.push(out.length === 0 ? ultimo : (ultimo === '' ? '' : ind + ultimo.trim()));
+  const last = linea.slice(from).trimEnd();
+  out.push(out.length === 0 ? last : (last === '' ? '' : ind + last.trim()));
   return out;
 }
 
@@ -84,7 +84,7 @@ export function partirLinea(linea, codigo) {
 export function aplicar(texto) {
   const eol = texto.includes('\r\n') ? '\r\n' : '\n';
   const lineas = texto.split(/\r?\n/);
-  const codigos = enmascararLineas(lineas);
+  const codigos = maskLines(lineas);
   /** @type {string[]} */
   const out = [];
   let cambios = 0;
@@ -107,10 +107,10 @@ if (!ES_MODULO) {
   const REPO = opt('--repo', '');
   const APLICAR = args.includes('--aplicar');
   if (REPO) {
-    const { ficherosCodigo } = await import('./check-format.mjs');
+    const { codeFiles } = await import('./check-format.mjs');
     let ficheros = 0;
     let cambios = 0;
-    for (const f of ficherosCodigo(REPO)) {
+    for (const f of codeFiles(REPO)) {
       const t = readFileSync(f, 'utf8');
       const r = aplicar(t);
       if (!r.cambios) continue;

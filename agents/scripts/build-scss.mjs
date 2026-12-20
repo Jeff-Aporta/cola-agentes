@@ -7,19 +7,19 @@ import * as sass from 'sass';
 const ROOT = join(import.meta.dirname, '..', '..');
 const STAGING = join(ROOT, '.tmp-scss');
 
-const listar = (dir) => !existsSync(dir) ? [] : readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
+const listFiles = (dir) => !existsSync(dir) ? [] : readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
   const p = join(dir, e.name);
-  if (e.isDirectory()) return e.name.startsWith('.') || e.name === 'node_modules' ? [] : listar(p);
+  if (e.isDirectory()) return e.name.startsWith('.') || e.name === 'node_modules' ? [] : listFiles(p);
   return e.name.endsWith('.scss') && !e.name.startsWith('_') ? [p] : [];
 });
 
 rmSync(STAGING, { recursive: true, force: true });
 let n = 0;
-for (const scss of listar(join(ROOT, 'src'))) {
+for (const scss of listFiles(join(ROOT, 'src'))) {
   const { css } = sass.compile(scss, { style: 'expanded', loadPaths: [dirname(scss), join(ROOT, 'src')] });
-  const salida = join(STAGING, relative(ROOT, scss)).replace(/\.scss$/, '.css');
-  mkdirSync(dirname(salida), { recursive: true });
-  writeFileSync(salida, css);
+  const output = join(STAGING, relative(ROOT, scss)).replace(/\.scss$/, '.css');
+  mkdirSync(dirname(output), { recursive: true });
+  writeFileSync(output, css);
   n++;
 }
 console.log(`[build:scss] ${n} hojas -> .tmp-scss/`);

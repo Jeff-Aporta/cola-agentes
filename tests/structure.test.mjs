@@ -13,14 +13,14 @@ const IGNORADAS = ['.git', '.worktrees', 'node_modules', 'dist', '.tmp', '.tmp-s
 
 /** Todos los `.md` del repo (los que el índice maestro tiene que nombrar). */
 export function mds(dir = RAIZ) {
-  const salida = [];
-  for (const nombre of readdirSync(dir)) {
-    if (IGNORADAS.includes(nombre)) continue;
-    const p = join(dir, nombre);
-    if (statSync(p).isDirectory()) salida.push(...mds(p));
-    else if (nombre.endsWith('.md')) salida.push(p);
+  const out = [];
+  for (const name of readdirSync(dir)) {
+    if (IGNORADAS.includes(name)) continue;
+    const p = join(dir, name);
+    if (statSync(p).isDirectory()) out.push(...mds(p));
+    else if (name.endsWith('.md')) out.push(p);
   }
-  return salida;
+  return out;
 }
 
 test('estructura: la demo vive dentro de `view/`, nunca en la raíz', () => {
@@ -29,35 +29,35 @@ test('estructura: la demo vive dentro de `view/`, nunca en la raíz', () => {
 });
 
 test('estructura: el catálogo de la demo tiene la ficha de cada componente del plugin', () => {
-  const catalogo = JSON.parse(readFileSync(join(RAIZ, 'view', 'demo', 'manifest.json'), 'utf8'));
-  assert.ok(Array.isArray(catalogo) && catalogo.length > 0, 'el catálogo tiene entradas');
-  for (const entrada of catalogo) {
-    assert.ok(entrada.tag, 'cada entrada nombra su tag');
-    const ficha = resolve(RAIZ, 'view', 'demo', entrada.file);
-    assert.ok(existsSync(ficha), `la ficha de «${entrada.tag}» existe: ${entrada.file}`);
+  const catalog = JSON.parse(readFileSync(join(RAIZ, 'view', 'demo', 'manifest.json'), 'utf8'));
+  assert.ok(Array.isArray(catalog) && catalog.length > 0, 'el catálogo tiene entradas');
+  for (const entry of catalog) {
+    assert.ok(entry.tag, 'cada entrada nombra su tag');
+    const card = resolve(RAIZ, 'view', 'demo', entry.file);
+    assert.ok(existsSync(card), `la ficha de «${entry.tag}» existe: ${entry.file}`);
   }
 });
 
 test('estructura: la demo apunta a los módulos que el build publica', () => {
-  const pagina = join(RAIZ, 'view', 'demo', 'panel', 'index.html');
-  assert.ok(existsSync(pagina), 'la página de la demo existe');
-  const texto = readFileSync(pagina, 'utf8');
-  const rutas = [...texto.matchAll(/["'](\.\.\/[^"']+dist\/cdn\/[^"']+)["']/g)].map((m) => m[1]);
-  assert.ok(rutas.length > 0, 'la demo carga lo publicado');
-  for (const r of rutas) {
-    const destino = resolve(dirname(pagina), r.split(/[?#]/)[0]);
-    assert.ok(existsSync(destino), `la ruta publicada existe: ${r} → ${relative(RAIZ, destino)}`);
+  const page = join(RAIZ, 'view', 'demo', 'panel', 'index.html');
+  assert.ok(existsSync(page), 'la página de la demo existe');
+  const text = readFileSync(page, 'utf8');
+  const paths = [...text.matchAll(/["'](\.\.\/[^"']+dist\/cdn\/[^"']+)["']/g)].map((m) => m[1]);
+  assert.ok(paths.length > 0, 'la demo carga lo publicado');
+  for (const r of paths) {
+    const target = resolve(dirname(page), r.split(/[?#]/)[0]);
+    assert.ok(existsSync(target), `la ruta publicada existe: ${r} → ${relative(RAIZ, target)}`);
   }
 });
 
 test('estructura: `AGENTS.md` es el índice maestro y no deja huérfanos', () => {
   const indice = join(RAIZ, 'AGENTS.md');
   assert.ok(existsSync(indice), 'existe `AGENTS.md`');
-  const texto = readFileSync(indice, 'utf8');
+  const text = readFileSync(indice, 'utf8');
   for (const md of mds()) {
     if (md === indice) continue;
     const rel = relative(RAIZ, md).replace(/\\/g, '/');
-    assert.ok(texto.includes(rel), `«${rel}» está en el índice maestro`);
+    assert.ok(text.includes(rel), `«${rel}» está en el índice maestro`);
   }
 });
 
@@ -66,7 +66,7 @@ test('estructura: el escaneo de `.md` ignora el worktree que vive dentro del rep
   mkdirSync(join(raiz, '.worktrees', 'wt-encargo'), { recursive: true });
   writeFileSync(join(raiz, '.worktrees', 'wt-encargo', 'AGENTS.md'), '# el worktree\n');
   writeFileSync(join(raiz, 'guia.md'), '# la guía\n');
-  const dentro = mds(raiz).map((p) => relative(raiz, p).replace(/\\/g, '/'));
+  const inside = mds(raiz).map((p) => relative(raiz, p).replace(/\\/g, '/'));
   rmSync(raiz, { recursive: true, force: true });
-  assert.deepEqual(dentro, ['guia.md'], 'el worktree de dentro no son `.md` del repo');
+  assert.deepEqual(inside, ['guia.md'], 'el worktree de dentro no son `.md` del repo');
 });

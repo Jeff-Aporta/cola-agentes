@@ -86,13 +86,13 @@ export const LEGACY_KEYS = {
  * @returns {Record<string, unknown>}
  */
 function renameKeys(obj, map) {
-  const salida = {};
-  for (const [clave, valor] of Object.entries(obj)) {
-    const nueva = map[clave] ?? clave;
-    if (nueva !== clave && salida[nueva] !== undefined) continue;
-    salida[nueva] = valor;
+  const out = {};
+  for (const [key, value] of Object.entries(obj)) {
+    const newKey = map[key] ?? key;
+    if (newKey !== key && out[newKey] !== undefined) continue;
+    out[newKey] = value;
   }
-  return salida;
+  return out;
 }
 
 /**
@@ -104,9 +104,9 @@ function renameKeys(obj, map) {
 function renameDeep(valor, map) {
   if (Array.isArray(valor)) return valor.map((v) => renameDeep(v, map));
   if (valor && typeof valor === 'object') {
-    const renombrado = renameKeys(valor, map);
-    for (const [clave, contenido] of Object.entries(renombrado)) renombrado[clave] = renameDeep(contenido, map);
-    return renombrado;
+    const renamed = renameKeys(valor, map);
+    for (const [key, content] of Object.entries(renamed)) renamed[key] = renameDeep(content, map);
+    return renamed;
   }
   return valor;
 }
@@ -117,14 +117,14 @@ function renameDeep(valor, map) {
  * @returns {any} El mismo objeto, con las claves nuevas.
  */
 export function migrateLegacy(valor) {
-  const salida = renameDeep(valor, LEGACY_KEYS);
+  const out = renameDeep(valor, LEGACY_KEYS);
   // La suspensión lleva la marca de tiempo («desde»): en la ventana horaria esa palabra es la hora de inicio.
-  if (salida && typeof salida === 'object' && salida.suspensions && typeof salida.suspensions === 'object') {
-    for (const item of Object.values(salida.suspensions)) {
+  if (out && typeof out === 'object' && out.suspensions && typeof out.suspensions === 'object') {
+    for (const item of Object.values(out.suspensions)) {
       if (item && typeof item === 'object') renameKeys(item, { from: 'since' });
     }
   }
-  return salida;
+  return out;
 }
 
 /**
