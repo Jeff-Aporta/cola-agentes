@@ -88,3 +88,4 @@ Ola 6 de la migración de idioma.
 - **No** inventes UI: los controles son del kit (`iswc-button`, `iswc-slider`, `iswc-tag`,
   `iswc-data-grid`) y los tokens son `--iswc-*`.
 - **No** cambies el pin a mano: lo fija `deno task pin`.
+- Antes de crear un componente, revisa el catálogo del ecosistema (https://github.com/Jeff-Aporta/is-webcomponents/blob/main/agents/skills/iswc-base/references/ecosistema.md) y reutiliza por plugin con SHA fijado; crear, cambiar o borrar un componente regenera ese catálogo (vigilante del VPS).
