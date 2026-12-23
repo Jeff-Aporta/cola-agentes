@@ -40,3 +40,6 @@ capturas-agentes/
 !agents/salud/logs.sqlite
 # salidas de la corrida (build/check): son artefactos, no se versionan
 *-out.txt
+
+# el LUGAR OFICIAL de temporales de los agentes (regla 16 de REGLAS-AGENTES.md)
+.dsh-tmp/
