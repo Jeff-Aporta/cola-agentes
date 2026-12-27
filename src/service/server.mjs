@@ -11,7 +11,7 @@ import { migrateLegacy } from '../legacy-compat.mjs';
 
 const PANEL = new URL('../../view/panel/index.html', import.meta.url);
 const PUBLISHED = new URL('../../dist/cdn/', import.meta.url);
-const TYPES = { '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' };
+const TYPES = { '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json; charset=utf-8' };
 
 /** Las rutas de la API (las nuevas, en inglés). */
 export const ROUTES = [

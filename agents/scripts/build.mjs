@@ -10,7 +10,7 @@ const RAIZ = join(import.meta.dirname, '..', '..');
 const barras = (ruta) => ruta.replace(/\\/g, '/');
 
 /** El SHA del kit que usa la app (el pin): 40 hex, nunca `main`. */
-const PIN_KIT = 'bf4028d1d8f538a32ad7b5b30e16e8fb465c581b';
+const PIN_KIT = '05eda8e3f00f94c94798c449da2f6b82c59a2c6b';
 /** La raíz de CDN del kit con el pin dentro. */
 const CDN_KIT = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${PIN_KIT}/dist/cdn/`;
 
@@ -64,8 +64,8 @@ const informe = await construirApp({
   cdn: CDN_KIT,
   tags: { 'cola-panel': 'src/js/components/queue/panel/queue-panel.ts' },
   html: [
-    { archivo: 'view/panel/index.html', kit: [], app: ['cola-panel'] },
-    { archivo: 'view/demo/panel/index.html', kit: [], app: ['cola-panel'] },
+    { archivo: 'view/panel/index.html', kit: [], app: ['cola-panel', 'src/js/arranque.ts'] },
+    { archivo: 'view/demo/panel/index.html', kit: [], app: ['cola-panel', 'src/js/arranque.ts'] },
   ],
   plugin: PLUGIN,
 });
