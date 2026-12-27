@@ -10,7 +10,7 @@ const RAIZ = join(import.meta.dirname, '..', '..');
 const barras = (ruta) => ruta.replace(/\\/g, '/');
 
 /** El SHA del kit que usa la app (el pin): 40 hex, nunca `main`. */
-const PIN_KIT = '05eda8e3f00f94c94798c449da2f6b82c59a2c6b';
+const PIN_KIT = '138f216ce3079b78a85dbf301aca584deeebc341';
 /** La raíz de CDN del kit con el pin dentro. */
 const CDN_KIT = `https://cdn.jsdelivr.net/gh/Jeff-Aporta/is-webcomponents@${PIN_KIT}/dist/cdn/`;
 
